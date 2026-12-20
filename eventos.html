@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Reproductor</title>
+  <style>
+    html, body, iframe {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      background: #000;
+    }
+    .msg {
+      color: #fff;
+      font-family: sans-serif;
+      padding: 24px;
+      text-align: center;
+    }
+    .msg a { color: #4ea8de; }
+  </style>
+</head>
+<body>
+  <div id="fallback" class="msg" style="display:none;"></div>
+  <iframe id="player" allow="autoplay; encrypted-media; fullscreen" allowfullscreen referrerpolicy="no-referrer"></iframe>
+
+  <script>
+    (function () {
+      const params = new URLSearchParams(window.location.search);
+      const r = params.get('r');
+      const iframe = document.getElementById('player');
+      const fallback = document.getElementById('fallback');
+
+      function showError(text, url) {
+        iframe.style.display = 'none';
+        fallback.style.display = 'block';
+        fallback.innerHTML = url
+          ? `${text}<br><br><a href="${url}" target="_blank" rel="noopener noreferrer">Abrir enlace directo</a>`
+          : text;
+      }
+
+      if (!r) {
+        showError('Falta el parámetro ?r= en la URL.');
+        return;
+      }
+
+      let targetUrl = '';
+      try {
+        // Soporta Base64 estándar y URL-safe
+        const normalized = r.replace(/-/g, '+').replace(/_/g, '/');
+        targetUrl = atob(normalized).trim();
+      } catch (e) {
+        showError('El parámetro r no es un Base64 válido.');
+        return;
+      }
+
+      if (!/^https?:\/\//i.test(targetUrl)) {
+        showError('URL decodificada no válida.');
+        return;
+      }
+
+      iframe.src = targetUrl;
+    })();
+  </script>
+</body>
+</html>
